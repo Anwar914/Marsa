@@ -4,6 +4,7 @@ import { mastery, isDue } from '../srs';
 import { useL } from './common';
 import { readCourseSummary } from '../course/link';
 import { dayKey } from '../store';
+import { Icon } from './icons';
 
 function unionStreak(logs: Record<string, { n: number }>[]) {
   const has = (k: string) => logs.some((l) => (l[k]?.n ?? 0) > 0);
@@ -66,7 +67,7 @@ export function ProgressView() {
       <section className="card space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">{L('Overall progress', 'Gesamtfortschritt')}</h2>
-          <span className="text-2xl font-bold">🔥 {streakAll} <span className="text-sm font-normal text-slate-500">{streakAll === 1 ? L('day in a row (3D + course)', 'Tag in Folge (3D + Kurs)') : L('days in a row (3D + course)', 'Tage in Folge (3D + Kurs)')}</span></span>
+          <span className="inline-flex items-center gap-1.5 text-2xl font-bold"><Icon name="flame" size={22} className="text-amber-500" />{streakAll} <span className="text-sm font-normal text-slate-500">{streakAll === 1 ? L('day in a row (3D + course)', 'Tag in Folge (3D + Kurs)') : L('days in a row (3D + course)', 'Tage in Folge (3D + Kurs)')}</span></span>
         </div>
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div><div className="label mb-1">{L('Last 14 days', 'Letzte 14 Tage')}</div><ActivityChart app={appLog} course={cs?.log ?? {}} /></div>
@@ -79,7 +80,7 @@ export function ProgressView() {
               <button onClick={() => goCourse('mistakes')} className="rounded-md bg-emerald-500/10 p-2 text-left hover:bg-emerald-500/20"><div className="label">{L('Course mistakes to review', 'Kursfehler zu wiederholen')}</div><div className="text-xl font-bold">{cs.mistakes}</div></button>
               <button onClick={() => goCourse('vocab')} className="rounded-md bg-emerald-500/10 p-2 text-left hover:bg-emerald-500/20"><div className="label">{L('Course flashcards', 'Kurs-Karteikarten')}</div><div className="text-xl font-bold">{cs.flashMastered}/{cs.flashTotal} <span className="text-xs font-normal">· {cs.flashDue} {L('due', 'fällig')}</span></div></button>
               <button onClick={() => goCourse('exams')} className="col-span-2 rounded-md bg-emerald-500/10 p-2 text-left hover:bg-emerald-500/20"><div className="label">{L('Best practice exam', 'Beste Probeklausur')}</div><div className="text-xl font-bold">{cs.examsDone ? `${cs.bestExam}/60` : L('not taken yet', 'noch nicht geschrieben')} <span className="text-xs font-normal text-slate-500">{L('target 40/60', 'Ziel 40/60')}</span></div></button>
-            </> : <button onClick={() => goCourse('home')} className="col-span-2 rounded-md bg-emerald-500/10 p-3 text-left hover:bg-emerald-500/20">🎓 {L('Open the Course tab once to include your Technical English progress here.', 'Öffne einmal den Kurs-Tab, damit dein Technical-English-Fortschritt hier erscheint.')}</button>}
+            </> : <button onClick={() => goCourse('home')} className="col-span-2 rounded-md bg-emerald-500/10 p-3 text-left hover:bg-emerald-500/20"><Icon name="course" size={15} className="-mt-0.5 mr-1.5 inline" />{L('Open the Course tab once to include your Technical English progress here.', 'Öffne einmal den Kurs-Tab, damit dein Technical-English-Fortschritt hier erscheint.')}</button>}
           </div>
         </div>
         {cs && (
@@ -132,7 +133,7 @@ export function ProgressView() {
         <Stat v={due} l={L('due for review', 'fällig zur Wiederholung')} c="text-amber-500" />
         <Stat v={saved} l={L('saved words', 'gespeicherte Wörter')} />
         <Stat v={qs.answered ? `${Math.round((qs.correct / qs.answered) * 100)}%` : '–'} l={L(`quiz accuracy (${qs.answered} answers)`, `Quiz-Trefferquote (${qs.answered} Antworten)`)} />
-        <Stat v={`${streak.days} 🔥`} l={L('day streak', 'Tage in Folge')} />
+        <Stat v={streak.days} l={L('day streak', 'Tage in Folge')} />
       </div>
       <div className="card">
         <div className="label mb-2">{L('Mastery', 'Lernstand')}</div>
@@ -142,7 +143,7 @@ export function ProgressView() {
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
-          <span>🟢 {L('mastered', 'sicher')} {counts.mastered}</span><span>🔵 {L('reviewing', 'in Wiederholung')} {counts.review}</span><span>🟡 {L('learning', 'am Lernen')} {counts.learning}</span><span>⚪ {L('new', 'neu')} {counts.new}</span>
+          {([['bg-emerald-500', L('mastered', 'sicher'), counts.mastered], ['bg-sky-400', L('reviewing', 'in Wiederholung'), counts.review], ['bg-amber-400', L('learning', 'am Lernen'), counts.learning], ['bg-slate-300 dark:bg-slate-600', L('new', 'neu'), counts.new]] as const).map(([c, l, v]) => <span key={l} className="inline-flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-full ${c}`} />{l} {v}</span>)}
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">

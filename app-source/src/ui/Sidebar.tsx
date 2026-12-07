@@ -5,6 +5,7 @@ import { useT } from '../i18n';
 import { MasteryDot, useL } from './common';
 import { normalize } from '../speech';
 import { mastery } from '../srs';
+import { Icon } from './icons';
 
 export function Sidebar() {
   const t = useT(); const L = useL();
@@ -82,7 +83,7 @@ export function Sidebar() {
               className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-[13px] ${selectedId === p.id ? 'bg-cyan-500/20 font-semibold' : 'hover:bg-slate-200/60 dark:hover:bg-slate-800'}`}>
               <MasteryDot id={p.id} />
               <span className="flex-1 truncate">{p.nameEn} <span className="text-slate-500">· {p.nameDe}</span></span>
-              {!present && <span title={L('Shown in another module', 'In anderem Modul sichtbar')} className="text-[10px] text-slate-400">↗</span>}
+              {!present && <span title={L('Shown in another module', 'In anderem Modul sichtbar')} className="text-slate-400"><Icon name="external" size={12} /></span>}
             </button>
           );
         })}

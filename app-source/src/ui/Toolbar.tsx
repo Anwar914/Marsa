@@ -91,7 +91,7 @@ export function Hud() {
           ))}
         </div>
         <div className="mt-1 max-w-sm text-[11px] text-slate-500 dark:text-slate-400">{L('Firing order 1-3-4-2. Camshafts turn at half crankshaft speed. Colours show the gas: blue = fresh mixture, violet = compressed, orange = burning, grey = exhaust. Click a stroke to jump there.', 'Zündfolge 1-3-4-2. Nockenwellen drehen mit halber Kurbelwellendrehzahl. Farben: blau = Frischgas, violett = verdichtet, orange = Verbrennung, grau = Abgas. Takt anklicken zum Springen.')}</div>
-        <button className="mt-1 rounded border border-cyan-500/60 px-2 py-1 text-[11px] font-medium text-cyan-700 hover:bg-cyan-500/10 dark:text-cyan-300" onClick={() => useStore.getState().set({ tab: 'course', courseRoute: 'writing/0' })}>📝 {L('Writing task: describe the four-stroke engine (course)', 'Schreibaufgabe: Viertaktmotor beschreiben (Kurs)')}</button>
+        <button className="mt-1 rounded border border-cyan-500/60 px-2 py-1 text-[11px] font-medium text-cyan-700 hover:bg-cyan-500/10 dark:text-cyan-300" onClick={() => useStore.getState().set({ tab: 'course', courseRoute: 'writing/0' })}><Icon name="pencil" size={12} className="-mt-0.5 mr-1 inline" />{L('Writing task: describe the four-stroke engine (course)', 'Schreibaufgabe: Viertaktmotor beschreiben (Kurs)')}</button>
       </div>
     );
   }

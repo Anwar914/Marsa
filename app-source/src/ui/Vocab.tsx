@@ -4,6 +4,7 @@ import { PARTS, MODULES, MODULE_MAP, getPart } from '../data';
 import { isDue, mastery } from '../srs';
 import { MasteryDot, SpeakBtn, useL } from './common';
 import { LearningCard } from './LearningCard';
+import { Icon } from './icons';
 
 function Flashcards() {
   const L = useL();
@@ -13,7 +14,7 @@ function Flashcards() {
   const [flip, setFlip] = useState(false);
   const [dir, setDir] = useState<'en' | 'de'>('de');
   const p = due[i];
-  if (!p) return <div className="card text-sm text-slate-500">{L('No cards due. Save words (☆) or do quizzes – difficult words come back here automatically.', 'Keine Karten fällig. Wörter speichern (☆) oder Quiz machen – schwierige Wörter erscheinen hier automatisch.')}</div>;
+  if (!p) return <div className="card text-sm text-slate-500">{L('No cards due. Save words (star button) or do quizzes – difficult words come back here automatically.', 'Keine Karten fällig. Wörter speichern (Stern-Button) oder Quiz machen – schwierige Wörter erscheinen hier automatisch.')}</div>;
   const rate = (q: number) => { useStore.getState().grade(p.id, q); setFlip(false); setI((x) => x + 1); };
   return (
     <div className="card space-y-3">
@@ -61,7 +62,7 @@ export function VocabView() {
     <div className="grid h-full gap-4 overflow-hidden lg:grid-cols-[1fr_380px]">
       <div className="flex min-h-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          {(['saved', 'difficult', 'all'] as const).map((f) => <button key={f} className={`btn ${filter === f ? 'btn-on' : 'btn-ghost'}`} onClick={() => setFilter(f)}>{f === 'saved' ? '★ ' + L('Saved', 'Gespeichert') : f === 'difficult' ? L('Difficult', 'Schwierig') : L('All words', 'Alle Wörter')}</button>)}
+          {(['saved', 'difficult', 'all'] as const).map((f) => <button key={f} className={`btn ${filter === f ? 'btn-on' : 'btn-ghost'}`} onClick={() => setFilter(f)}>{f === 'saved' ? L('Saved', 'Gespeichert') : f === 'difficult' ? L('Difficult', 'Schwierig') : L('All words', 'Alle Wörter')}</button>)}
           <select className="btn btn-ghost" value={mod} onChange={(e) => setMod(e.target.value)}>
             <option value="all">{L('All modules', 'Alle Module')}</option>
             {MODULES.map((m) => <option key={m.id} value={m.id}>{m.letter} · {L(m.nameEn, m.nameDe)}</option>)}
@@ -71,7 +72,7 @@ export function VocabView() {
         </div>
         <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-slate-200 scroll-thin dark:border-slate-800">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-slate-100 text-left text-xs text-slate-500 dark:bg-slate-900"><tr><th className="p-2"></th><th className="p-2">English</th><th className="p-2">Deutsch</th><th className="hidden p-2 md:table-cell">IPA</th><th className="p-2">✓/✗</th><th></th></tr></thead>
+            <thead className="sticky top-0 bg-slate-100 text-left text-xs text-slate-500 dark:bg-slate-900"><tr><th className="p-2"></th><th className="p-2">English</th><th className="p-2">Deutsch</th><th className="hidden p-2 md:table-cell">IPA</th><th className="p-2" title="correct / wrong"><span className="inline-flex items-center gap-0.5"><Icon name="check" size={12} />/<Icon name="x" size={12} /></span></th><th></th></tr></thead>
             <tbody>
               {list.map((p) => (
                 <tr key={p.id} onClick={() => setOpen(p.id)} className={`cursor-pointer border-t border-slate-200 hover:bg-cyan-500/5 dark:border-slate-800 ${open === p.id ? 'bg-cyan-500/10' : ''}`}>
@@ -83,7 +84,7 @@ export function VocabView() {
                   <td className="p-2"><SpeakBtn text={p.nameEn} /></td>
                 </tr>
               ))}
-              {list.length === 0 && <tr><td colSpan={6} className="p-4 text-center text-slate-500">{filter === 'saved' ? L('No saved words yet. Click ☆ Save word on a learning card.', 'Noch keine gespeicherten Wörter. Auf einer Lernkarte ☆ klicken.') : L('Nothing here yet.', 'Noch nichts vorhanden.')}</td></tr>}
+              {list.length === 0 && <tr><td colSpan={6} className="p-4 text-center text-slate-500">{filter === 'saved' ? L('No saved words yet. Click “Save word” on a learning card.', 'Noch keine gespeicherten Wörter. Auf einer Lernkarte „Wort speichern“ klicken.') : L('Nothing here yet.', 'Noch nichts vorhanden.')}</td></tr>}
             </tbody>
           </table>
         </div>

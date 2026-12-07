@@ -3,6 +3,7 @@ import { listen, recognitionSupported, similarity, speak } from '../speech';
 import { useStore } from '../store';
 import type { CarPart } from '../types';
 import { useL } from './common';
+import { Icon } from './icons';
 
 /** Pronunciation practice: listen → repeat → speech-to-text comparison (NOT phoneme-level assessment). */
 export function Pronounce({ part, onResult }: { part: CarPart; onResult?: (score: number) => void }) {
@@ -23,14 +24,14 @@ export function Pronounce({ part, onResult }: { part: CarPart; onResult?: (score
       setHeard(bestT); setScore(best); setState('done'); onResult?.(best);
     } catch (e: any) { setErr(e.message || String(e)); setState('error'); }
   };
-  const verdict = score >= 0.9 ? L('Recognised correctly ✓', 'Korrekt erkannt ✓') : score >= 0.7 ? L('Almost – try again', 'Fast – noch einmal') : L('Not recognised – listen and repeat', 'Nicht erkannt – anhören und wiederholen');
+  const verdict = score >= 0.9 ? L('Recognised correctly', 'Korrekt erkannt') : score >= 0.7 ? L('Almost – try again', 'Fast – noch einmal') : L('Not recognised – listen and repeat', 'Nicht erkannt – anhören und wiederholen');
   return (
     <div className="space-y-2 rounded-md border border-dashed border-cyan-500/50 p-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <button className="btn btn-ghost" onClick={() => speak(part.nameEn, 'en', 0.6)}>🐢 {L('Slow', 'Langsam')}</button>
-        <button className="btn btn-ghost" onClick={() => speak(part.nameEn, 'en', rate)}>🔊 {L('Normal', 'Normal')}</button>
+        <button className="btn btn-ghost" onClick={() => speak(part.nameEn, 'en', 0.6)}><Icon name="slow" size={14} />{L('Slow', 'Langsam')}</button>
+        <button className="btn btn-ghost" onClick={() => speak(part.nameEn, 'en', rate)}><Icon name="volume" size={14} />{L('Normal', 'Normal')}</button>
         <button className="btn btn-primary" disabled={!recognitionSupported || state === 'listening'} onClick={go}>
-          🎙 {state === 'listening' ? L('Listening…', 'Höre zu…') : L('Say it', 'Sprich es')}
+          <Icon name="mic" size={14} />{state === 'listening' ? L('Listening…', 'Höre zu…') : L('Say it', 'Sprich es')}
         </button>
       </div>
       {state === 'done' && (

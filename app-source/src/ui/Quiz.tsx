@@ -7,6 +7,7 @@ import { similarity, speak } from '../speech';
 import { pick, shuffle, useL, SpeakBtn } from './common';
 import { explainFeedback, type ExplainFeedback } from './feedback';
 import { LearningCard } from './LearningCard';
+import { Icon } from './icons';
 
 const MODES: { id: QuizMode; n: number; en: string; de: string; needs3D?: boolean }[] = [
   { id: 'identify', n: 1, en: 'Identify the part', de: 'Bauteil benennen', needs3D: true },
@@ -213,20 +214,20 @@ export function QuizPanel() {
               <div className="space-y-2 rounded-md bg-slate-100 p-2 dark:bg-slate-800/60">
                 {mode !== 'explain' && (
                   <div className={result ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold'}>
-                    {result ? '✓ ' + L('Correct', 'Richtig') : '✗ ' + L('Answer', 'Lösung')}: {q.target.nameEn} · {q.target.nameDe}
+                    <Icon name={result ? 'check' : 'x'} size={15} className="-mt-0.5 mr-1 inline" />{result ? L('Correct', 'Richtig') : L('Answer', 'Lösung')}: {q.target.nameEn} · {q.target.nameDe}
                   </div>
                 )}
                 {fb && (
                   <div className="space-y-1">
                     <div className="font-semibold">{L('Content', 'Inhalt')}: {Math.round(fb.score * 100)}%</div>
-                    {fb.found.length > 0 && <div className="text-emerald-600">✓ {L('Key ideas used', 'Verwendete Schlüsselbegriffe')}: {fb.found.join(', ')}</div>}
-                    {fb.missing.length > 0 && <div className="text-amber-600">＋ {L('Could also mention', 'Könnte noch erwähnen')}: {fb.missing.join(', ')}</div>}
-                    {fb.tips.map((t, i) => <div key={i} className="text-rose-600">✎ {t}</div>)}
+                    {fb.found.length > 0 && <div className="text-emerald-600"><Icon name="check" size={14} className="-mt-0.5 mr-1 inline" />{L('Key ideas used', 'Verwendete Schlüsselbegriffe')}: {fb.found.join(', ')}</div>}
+                    {fb.missing.length > 0 && <div className="text-amber-600"><Icon name="plus" size={14} className="-mt-0.5 mr-1 inline" />{L('Could also mention', 'Könnte noch erwähnen')}: {fb.missing.join(', ')}</div>}
+                    {fb.tips.map((t, i) => <div key={i} className="text-rose-600"><Icon name="pencil" size={13} className="-mt-0.5 mr-1 inline" />{t}</div>)}
                     <div className="pt-1"><span className="label">{L('Model answer', 'Musterantwort')}</span><p>{q.target.explanationA1}</p><p className="text-slate-500">{q.target.explanationB2}</p></div>
                     <p className="text-[11px] text-slate-500">{L('Automatic feedback checks key words and a few common grammar patterns. It is a helper, not a teacher’s correction.', 'Die automatische Rückmeldung prüft Schlüsselwörter und einige typische Grammatikfehler. Sie ersetzt keine Korrektur durch eine Lehrkraft.')}</p>
                   </div>
                 )}
-                {mode !== 'explain' && <p className="text-slate-600 dark:text-slate-300">⚙ {q.target.mechanicalFunction}</p>}
+                {mode !== 'explain' && <p className="text-slate-600 dark:text-slate-300"><Icon name="gear" size={14} className="-mt-0.5 mr-1 inline text-brand-600 dark:text-accent" />{q.target.mechanicalFunction}</p>}
                 <div className="flex gap-1.5">
                   <SpeakBtn text={q.target.nameEn} label={q.target.nameEn} />
                   <button className="btn btn-primary ml-auto" onClick={() => next()}>{L('Next', 'Weiter')} →</button>
