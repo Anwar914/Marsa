@@ -1,6 +1,6 @@
 export type ModuleId =
   | 'exterior' | 'interior' | 'engine' | 'engineTypes' | 'brakes' | 'suspension'
-  | 'drivetrain' | 'tires' | 'electrical' | 'filters' | 'jack' | 'wiper';
+  | 'drivetrain' | 'tires' | 'electrical' | 'filters' | 'jack' | 'wiper' | 'physics';
 
 export interface Example { en: string; de: string }
 

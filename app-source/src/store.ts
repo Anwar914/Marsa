@@ -40,6 +40,13 @@ interface State {
   courseRoute: string | null;
   /** Bumped when the course page reports new progress */
   courseTick: number;
+  /** Teardown (staged disassembly): progress in stages, mode on/off, auto-play, video recording */
+  teardown: number;
+  tdMode: boolean;
+  tdPlaying: boolean;
+  recording: boolean;
+  /** Isometric 2D view instead of 3D */
+  isoView: boolean;
   /** Answers per day in the 3D app: { 'YYYY-MM-DD': { n, c } } */
   log: Record<string, { n: number; c: number }>;
 
@@ -69,6 +76,7 @@ const MODULE_DEFAULTS: Partial<Record<ModuleId, Partial<State>>> = {
   engineTypes: { cutaway: false },
   electrical: { cutaway: true },
   brakes: { cutaway: true },
+  physics: { xray: true },
   drivetrain: { cutaway: true },
   filters: { cutaway: true },
 };
@@ -82,14 +90,14 @@ export const useStore = create<State>()(
     (set, get) => ({
       tab: 'explore', moduleId: 'exterior', selectedId: null, hoveredId: null, isolatedId: null,
       xray: false, cutaway: false, explode: 0, playing: true, speed: 1, showLabels: true,
-      engineType: 'i4', gearbox: 'manual', camToken: 0, focusToken: 0, scenePartIds: [], quizTarget: null, courseRoute: null, courseTick: 0, log: {},
+      engineType: 'i4', gearbox: 'manual', camToken: 0, focusToken: 0, scenePartIds: [], quizTarget: null, courseRoute: null, courseTick: 0, log: {}, teardown: 0, tdMode: false, tdPlaying: false, recording: false, isoView: false,
       quiz: { mode: 'identify', highlightId: null, awaitingClickFor: null, lastClickResult: null },
       level: 'beginner', uiLang: 'en', theme: 'dark', speechRate: 0.9,
       progress: {}, quizStats: { answered: 0, correct: 0, byMode: {} }, streak: { last: '', days: 0 },
 
       set: (p) => set(p),
       setModule: (m) => set({
-        moduleId: m, selectedId: null, isolatedId: null, explode: 0, hoveredId: null,
+        moduleId: m, selectedId: null, isolatedId: null, explode: 0, hoveredId: null, teardown: 0, tdMode: false, tdPlaying: false, recording: false,
         xray: false, cutaway: false, ...MODULE_DEFAULTS[m], camToken: get().camToken + 1,
         quiz: { ...get().quiz, highlightId: null, awaitingClickFor: null, lastClickResult: null },
       }),

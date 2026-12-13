@@ -11,10 +11,11 @@ import { electrical } from './parts/electrical';
 import { filters } from './parts/filters';
 import { jack } from './parts/jack';
 import { wiper } from './parts/wiper';
+import { physics } from './parts/physics';
 
 export const PARTS: CarPart[] = [
   ...exterior, ...interior, ...engine, ...engineTypes, ...brakes, ...suspension,
-  ...drivetrain, ...tires, ...electrical, ...filters, ...jack, ...wiper,
+  ...drivetrain, ...tires, ...electrical, ...filters, ...jack, ...wiper, ...physics,
 ];
 export const PART_MAP: Record<string, CarPart> = Object.fromEntries(PARTS.map((p) => [p.id, p]));
 export const getPart = (id: string | null | undefined) => (id ? PART_MAP[id] : undefined);
@@ -31,6 +32,7 @@ export const MODULES: ModuleInfo[] = [
   { id: 'electrical', letter: 'I', nameEn: 'Electrical & ignition', nameDe: 'Elektrik & Zündung', descEn: 'Battery cutaway, spark plug, ignition coil and alternator.', descDe: 'Batterie im Schnitt, Zündkerze, Zündspule und Lichtmaschine.', hasAnimation: true, animLabelEn: 'Spark', animLabelDe: 'Zündfunke' },
   { id: 'filters', letter: 'J', nameEn: 'Filters & air intake', nameDe: 'Filter & Ansaugung', descEn: 'Air path from intake to throttle body, plus oil and foam filters.', descDe: 'Luftweg von der Ansaugung bis zur Drosselklappe, dazu Öl- und Schaumfilter.', hasAnimation: true, animLabelEn: 'Air flow', animLabelDe: 'Luftstrom' },
   { id: 'jack', letter: 'K', nameEn: 'Automotive jack', nameDe: 'Wagenheber', descEn: 'Scissor jack with threaded spindle.', descDe: 'Scherenwagenheber mit Gewindespindel.', hasAnimation: true, animLabelEn: 'Lift & lower', animLabelDe: 'Heben & Senken' },
+  { id: 'physics', letter: 'M', nameEn: 'Driving physics', nameDe: 'Fahrphysik', descEn: 'Live simulation: torque, gears, drag and brakes move the 3D car.', descDe: 'Live-Simulation: Drehmoment, Gänge, Luftwiderstand und Bremsen bewegen das 3D-Auto.', hasAnimation: true, animLabelEn: 'Run simulation', animLabelDe: 'Simulation' },
   { id: 'wiper', letter: 'L', nameEn: 'Windshield wiper', nameDe: 'Scheibenwischer', descEn: 'Wiper motor, four-bar linkage, arms and blades.', descDe: 'Wischermotor, Viergelenk-Gestänge, Arme und Blätter.', hasAnimation: true, animLabelEn: 'Wipe', animLabelDe: 'Wischen' },
 ];
 export const MODULE_MAP = Object.fromEntries(MODULES.map((m) => [m.id, m])) as Record<ModuleId, ModuleInfo>;

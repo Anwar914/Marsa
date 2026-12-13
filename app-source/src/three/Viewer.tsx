@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { getPart, MODULE_MAP } from '../data';
 import { SceneFor, CAMERAS } from './Scenes';
 import { clock, partBox } from './registry';
+import { Recorder } from './Recorder';
 
 function Clock() {
   const gl = useThree((s) => s.gl);
@@ -14,6 +15,13 @@ function Clock() {
     const s = useStore.getState();
     if (s.playing) clock.t += Math.min(dt, 0.05) * s.speed;
   });
+  return null;
+}
+
+/** Film rendering (headless): window.__advance(ms) renders exactly one frame at a fixed timestamp. */
+function FilmHook() {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => { (window as any).__advance = (ms: number) => advance(ms); }, [advance]);
   return null;
 }
 
@@ -30,6 +38,7 @@ function CameraRig() {
   const moduleId = useStore((s) => s.moduleId);
   const camToken = useStore((s) => s.camToken);
   const focusToken = useStore((s) => s.focusToken);
+  const tdMode = useStore((s) => s.tdMode);
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3; k: number } | null>(null);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => { (window as any).__cam = { camera, controls }; }, [camera, controls]);
@@ -39,6 +48,13 @@ function CameraRig() {
     goal.current = { pos: new THREE.Vector3(...c.pos), target: new THREE.Vector3(...c.target), k: 0 };
     invalidate();
   }, [moduleId, camToken]);
+
+  // teardown: pull the camera back so flying parts stay in view
+  useEffect(() => {
+    if (!tdMode) return;
+    goal.current = { pos: new THREE.Vector3(6.4, 3.6, 6.9), target: new THREE.Vector3(0.1, 0.75, 0), k: 0 };
+    invalidate();
+  }, [tdMode]);
 
   useEffect(() => {
     if (!focusToken) return;
@@ -99,10 +115,13 @@ export function Viewer() {
   const grid = CAMERAS[moduleId].grid;
   const c = CAMERAS[moduleId];
   // Render continuously only while something animates; otherwise render on demand (saves CPU/GPU and battery)
-  const live = useStore((s) => (s.playing && MODULE_MAP[s.moduleId].hasAnimation) || !!s.quiz.highlightId);
+  const live = useStore((s) => (s.playing && MODULE_MAP[s.moduleId].hasAnimation) || !!s.quiz.highlightId || s.tdPlaying || s.recording);
+  const tdPlaying = useStore((s) => s.tdPlaying);
+  const recording = useStore((s) => s.recording);
+  const film = typeof window !== 'undefined' ? (window as any).__film as string | undefined : undefined;
   return (
     <Canvas
-      frameloop={live ? 'always' : 'demand'}
+      frameloop={film ? 'never' : live ? 'always' : 'demand'}
       camera={{ position: c.pos, fov: 40, near: 0.01, far: 500 }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, localClippingEnabled: true, preserveDrawingBuffer: true }}
@@ -129,9 +148,11 @@ export function Viewer() {
       </Suspense>
       <ContactShadows key={`cs-${moduleId}`} position={[0, 0.002, 0]} opacity={theme === 'dark' ? 0.75 : 0.45} scale={12 * grid} blur={2.5} far={2 * grid} resolution={512} frames={40} />
       <SelectedLabel />
+      {recording && <Recorder />}
+      <FilmHook />
       <Clock />
       <StoreInvalidator />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} target={c.target} minDistance={grid * 0.05} maxDistance={grid * 25} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.08} autoRotate={tdPlaying || film === 'physics'} autoRotateSpeed={film === 'physics' ? 0.35 : 0.9} target={c.target} minDistance={grid * 0.05} maxDistance={grid * 25} />
       <CameraRig />
     </Canvas>
   );

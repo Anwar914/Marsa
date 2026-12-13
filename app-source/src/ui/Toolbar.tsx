@@ -3,6 +3,10 @@ import { MODULE_MAP } from '../data';
 import { useT } from '../i18n';
 import { useL } from './common';
 import { Icon, type IconName } from './icons';
+import { STAGES, stageParts, STAGE_SECONDS } from '../three/teardown';
+import { getPart } from '../data';
+import { hasDiagram } from './iso/diagrams';
+import { SpeakBtn } from './common';
 import { useAnim, STROKES, OMEGA } from '../three/anim';
 import { clock } from '../three/registry';
 import { ENGINE_CONFIGS } from '../three/models/EngineTypes';
@@ -29,12 +33,24 @@ export function Toolbar({ containerRef }: { containerRef: React.RefObject<HTMLDi
   };
   return (
     <div className="no-scrollbar pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto">
-      {(hasXray || hasCut) && (
+      {hasDiagram(s.moduleId) && (
+        <div className="toolgroup">
+          <TB wide on={s.isoView} icon="cube" label={s.isoView ? '2D' : '3D'} title={L('Switch between 3D model and isometric 2D drawing', 'Zwischen 3D-Modell und isometrischer 2D-Zeichnung wechseln')} onClick={() => s.set({ isoView: !s.isoView, playing: false })} />
+        </div>
+      )}
+      {!s.isoView && (hasXray || hasCut) && (
         <div className="toolgroup">
           {hasXray && <TB on={s.xray} icon="xray" label={t('xray')} title={L('X-ray: transparent body', 'Röntgen: transparente Karosserie')} onClick={() => s.set({ xray: !s.xray })} />}
           {hasCut && <TB on={s.cutaway} icon="cut" label={t('cutaway')} title={L('Cutaway / section view', 'Schnittansicht')} onClick={() => s.set({ cutaway: !s.cutaway })} />}
         </div>
       )}
+      {hasXray && (
+        <div className="toolgroup">
+          <TB wide on={s.tdMode} icon="explode" label={L('Teardown', 'Zerlegen')} title={L('Take the car apart step by step', 'Auto Schritt für Schritt zerlegen')}
+            onClick={() => s.set(s.tdMode ? { tdMode: false, tdPlaying: false, teardown: 0, recording: false } : { tdMode: true, tdPlaying: true, teardown: 0, playing: false, xray: false, explode: 0, isolatedId: null, selectedId: null })} />
+        </div>
+      )}
+      {!s.isoView && <>
       <div className="toolgroup px-2" title={L('Exploded view', 'Explosionsansicht')}>
         <Icon name="explode" size={15} className="text-slate-500" />
         <input aria-label={t('explode')} type="range" min={0} max={1} step={0.01} value={s.explode} onChange={(e) => s.set({ explode: +e.target.value })} className="h-8 w-20 accent-brand-500 sm:w-24" />
@@ -54,7 +70,8 @@ export function Toolbar({ containerRef }: { containerRef: React.RefObject<HTMLDi
           </select>
         </div>
       )}
-      {s.moduleId === 'engineTypes' && (
+      </>}
+      {s.moduleId === 'engineTypes' && !s.isoView && (
         <div className="toolgroup">
           {(['i4', 'v6', 'v8'] as EngineType[]).map((e) => <TB key={e} wide on={s.engineType === e} label={e === 'i4' ? 'I4' : e.toUpperCase()} onClick={() => s.set({ engineType: e, selectedId: null, isolatedId: null })} />)}
         </div>
@@ -71,6 +88,11 @@ export function Toolbar({ containerRef }: { containerRef: React.RefObject<HTMLDi
 
 /** Module-specific overlay information (stroke indicator, pressure, comparison table). */
 export function Hud() {
+  const tdMode = useStore((s) => s.tdMode);
+  return tdMode ? <TeardownHud /> : <ModuleHud />;
+}
+
+function ModuleHud() {
   const L = useL();
   const moduleId = useStore((s) => s.moduleId);
   const engineType = useStore((s) => s.engineType);
@@ -115,4 +137,49 @@ export function Hud() {
   if (moduleId === 'brakes') return <div className="rounded-xl border border-slate-200 bg-white/90 p-2.5 text-xs shadow-panel backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/85"><b>{L('Hydraulics', 'Hydraulik')}:</b> {info}<div className="text-[11px] text-slate-500">{L('Pedal → master cylinder → brake fluid → pistons → pads/shoes → friction slows the disc/drum. Clearances exaggerated. Left: disc brake · Right: drum brake (cutaway).', 'Pedal → Hauptbremszylinder → Bremsflüssigkeit → Kolben → Beläge/Backen → Reibung bremst Scheibe/Trommel. Spiele übertrieben dargestellt. Links: Scheibenbremse · Rechts: Trommelbremse (Schnitt).')}</div></div>;
   if (moduleId === 'drivetrain') return <div className="max-w-md rounded-xl border border-slate-200 bg-white/90 p-2.5 text-xs shadow-panel backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/85"><b>{L('Torque flow', 'Kraftfluss')}:</b> {L('crankshaft → flywheel →', 'Kurbelwelle → Schwungrad →')} {gearbox === 'manual' ? L('clutch', 'Kupplung') : L('torque converter', 'Drehmomentwandler')} → {L('gearbox (3rd gear 1.4:1) → driveshaft → differential (3.7:1) → axle shafts + CV joints → rear wheels', 'Getriebe (3. Gang 1,4:1) → Kardanwelle → Differential (3,7:1) → Antriebswellen + Gleichlaufgelenke → Hinterräder')}<div className="text-[11px] text-slate-500">{L('Watch the yellow marks: each shaft turns slower than the one before. Use Cutaway to see inside the gearbox.', 'Gelbe Markierungen beachten: jede Welle dreht langsamer als die vorherige. Schnitt zeigt das Getriebeinnere.')}</div></div>;
   return null;
+}
+
+/** On-screen panel for the staged teardown: stage stepper, current parts (EN/DE) and controls. */
+function TeardownHud() {
+  const L = useL();
+  const s = useStore();
+  const stage = Math.min(STAGES.length - 1, Math.max(0, Math.floor(s.teardown)));
+  const done = s.teardown >= STAGES.length;
+  const parts = stageParts(stage).map((id) => getPart(id)!).filter(Boolean);
+  const go = (t: number) => s.set({ teardown: Math.max(0, Math.min(STAGES.length + 0.15, t)), tdPlaying: false });
+  return (
+    <div className="pointer-events-auto w-[min(26rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white/92 p-3 text-xs shadow-panel backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/90">
+      <div className="mb-2 flex items-center justify-between">
+        <div className="label">{L('Teardown', 'Zerlegen')} · {done ? L('complete', 'fertig') : `${stage + 1}/${STAGES.length}`}</div>
+        <span className="text-[10px] text-slate-500">≈ {Math.round(STAGES.length * STAGE_SECONDS)} s</span>
+      </div>
+      <div className="mb-2 flex gap-1">
+        {STAGES.map((st, i) => (
+          <button key={i} title={L(st.en, st.de)} onClick={() => go(i + 1)} className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+            <span className="block h-full bg-brand-500 dark:bg-accent" style={{ width: `${Math.max(0, Math.min(1, s.teardown - i)) * 100}%` }} />
+          </button>
+        ))}
+      </div>
+      <div className="text-sm font-bold text-slate-900 dark:text-white">{L(STAGES[stage].en, STAGES[stage].de)} <span className="font-normal text-slate-500">· {L(STAGES[stage].de, STAGES[stage].en)}</span></div>
+      <div className="mt-1.5 flex max-h-24 flex-wrap gap-1 overflow-auto scroll-thin">
+        {parts.map((p) => (
+          <button key={p.id} onClick={() => { s.set({ tdPlaying: false }); s.select(p.id); }} className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] hover:border-brand-400 dark:border-slate-700">
+            {p.nameEn} <span className="text-slate-500">· {p.nameDe}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <button className="btn btn-ghost" onClick={() => go(Math.ceil(s.teardown) - 1)} aria-label={L('Previous stage', 'Vorherige Stufe')}>‹</button>
+        <button className="btn btn-primary" onClick={() => s.set(done ? { teardown: 0, tdPlaying: true } : { tdPlaying: !s.tdPlaying })}>
+          <Icon name={s.tdPlaying ? 'pause' : 'play'} size={13} />{done ? L('Replay', 'Nochmal') : s.tdPlaying ? L('Pause', 'Pause') : L('Play', 'Abspielen')}
+        </button>
+        <button className="btn btn-ghost" onClick={() => go(Math.floor(s.teardown) + 1)} aria-label={L('Next stage', 'Nächste Stufe')}>›</button>
+        <button className="btn btn-ghost" onClick={() => go(0)}><Icon name="reset" size={13} />{L('Assemble', 'Zusammenbauen')}</button>
+        <button className={`btn ${s.recording ? 'btn-on' : 'btn-ghost'}`} disabled={s.recording} onClick={() => s.set({ teardown: 0, tdPlaying: true, recording: true })} title={L('Record the teardown as a video file', 'Zerlegung als Video aufnehmen')}>
+          <span className={`h-2 w-2 rounded-full ${s.recording ? 'animate-pulse bg-rose-500' : 'bg-rose-500'}`} />{s.recording ? L('Recording…', 'Aufnahme…') : L('Record video', 'Video aufnehmen')}
+        </button>
+        {parts[0] && <SpeakBtn text={parts.map((p) => p.nameEn).join(', ')} />}
+      </div>
+    </div>
+  );
 }

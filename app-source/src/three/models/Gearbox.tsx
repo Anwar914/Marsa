@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { Part } from '../Part';
 import { B, C, Lathe, T } from '../shapes';
 import { clock } from '../registry';
-import { OMEGA } from '../anim';
+import { OMEGA, crankSim } from '../anim';
 import { useStore } from '../../store';
 
 /** Gear pairs: [x position, main gear radius, counter gear radius] — 4 forward gears (simplified). */
@@ -17,7 +17,7 @@ export function Gearbox({ position, scale = 1 }: { position: [number, number, nu
   const input = useRef<THREE.Group>(null!);
   const counter = useRef<THREE.Group>(null!);
   useFrame(() => {
-    const th = clock.t * OMEGA;
+    const th = crankSim.on ? crankSim.th : clock.t * OMEGA;
     if (input.current) input.current.rotation.x = th;
     if (counter.current) counter.current.rotation.x = -th * 0.8;
   });

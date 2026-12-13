@@ -36,9 +36,26 @@ with st.sidebar:
     st.markdown(
         "- **Explore / Learn / Quiz:** 3D car anatomy\n"
         "- **Course:** Technical English, B1 & B2 grammar, practice exams\n"
+        "- **Teardown:** take the car apart step by step (module A)\n"
+        "- **M · Driving physics:** live torque, gears, drag and brakes\n"
+        "- **2D:** isometric drawings with clickable parts\n"
         "- **Progress:** everything in one overview"
     )
     st.caption("Progress is saved in this browser. Best in Chrome or Edge.")
     st.markdown("[Source on GitHub](https://github.com/Anwar914/Marsa)")
 
 st.iframe(APP, height=height)
+
+MEDIA = ROOT / "media"
+films = [
+    ("Car teardown · Auto zerlegen (60 fps)", MEDIA / "marsa-teardown.mp4"),
+    ("Driving physics · Fahrphysik: 0–100 km/h and full braking", MEDIA / "marsa-physics.mp4"),
+]
+if any(p.exists() for _, p in films):
+    with st.expander("Films · Videos", expanded=False):
+        cols = st.columns(2)
+        for col, (title, path) in zip(cols, films):
+            if path.exists():
+                with col:
+                    st.markdown(f"**{title}**")
+                    st.video(str(path))

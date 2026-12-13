@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { getPart, MODULE_MAP, partsOfModule } from '../data';
 import { mastery } from '../srs';
 import { Icon } from './icons';
+import { PhysicsPanel } from './Physics';
 import { useT } from '../i18n';
 import { SpeakBtn, MasteryDot, useL } from './common';
 import { Pronounce } from './Pronounce';
@@ -122,9 +123,10 @@ export function LearningCard({ part, compact = false }: { part: CarPart; compact
 
 export function SelectedCard() {
   const t = useT();
+  const moduleIdNow = useStore((s) => s.moduleId);
   const id = useStore((s) => s.selectedId);
   const p = getPart(id);
-  if (!p) return <ModuleOverview />;
+  if (!p) return moduleIdNow === 'physics' ? <PhysicsPanel /> : <ModuleOverview />;
   return <LearningCard part={p} />;
 }
 

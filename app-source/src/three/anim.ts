@@ -9,3 +9,5 @@ export const STROKES = [
 ];
 /** Engine crank angular speed at speed 1 (rad/s): one revolution per 3 s for learning. */
 export const OMEGA = (2 * Math.PI) / 3;
+/** When on, the crankshaft angle comes from the physics simulation instead of the clock. */
+export const crankSim = { on: false, th: 0 };

@@ -13,6 +13,8 @@ import { ProgressView } from './Progress';
 import { CourseView, useCourseBridge } from './Course';
 import { useL } from './common';
 import { Icon, Logo, type IconName } from './icons';
+import { IsoView } from './iso/IsoView';
+import { hasDiagram } from './iso/diagrams';
 import { ttsSupported } from '../speech';
 import type { Level, Tab } from '../types';
 
@@ -89,13 +91,14 @@ export function App() {
           <main className="min-h-0 flex-1 p-4">{s.tab === 'vocab' ? <VocabView /> : <ProgressView />}</main>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            <div ref={viewerRef} className="relative h-[44vh] shrink-0 bg-slate-100 dark:bg-slate-950 md:h-auto md:min-h-0 md:flex-1 md:shrink">
+            <div ref={viewerRef} data-viewer className="relative h-[44vh] shrink-0 bg-slate-100 dark:bg-slate-950 md:h-auto md:min-h-0 md:flex-1 md:shrink">
               <Viewer />
+              {s.isoView && hasDiagram(s.moduleId) && <IsoView />}
               <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-col gap-2 sm:inset-x-3 sm:top-3">
                 <Toolbar containerRef={viewerRef} />
               </div>
               <div className="pointer-events-none absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-2">
-                <Hud />
+                {!(s.isoView && hasDiagram(s.moduleId)) && <Hud />}
                 <div className="hidden items-center gap-2 rounded-lg bg-slate-950/70 px-2.5 py-1.5 text-[11px] text-slate-200 backdrop-blur sm:flex">
                   <span className="flex h-5 w-5 items-center justify-center rounded bg-accent font-mono text-[11px] font-bold text-accent-ink">{mod.letter}</span>
                   <span><b>{L(mod.nameEn, mod.nameDe)}</b> <span className="text-slate-400">— {L(mod.descEn, mod.descDe)}</span></span>

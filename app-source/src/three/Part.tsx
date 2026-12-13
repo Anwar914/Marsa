@@ -4,6 +4,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useStore } from '../store';
 import { register, unregister } from './registry';
 import { handlePartClick } from './interaction';
+import { ease } from './teardown';
 
 /** Clipping planes used when cutaway mode is on (provided per scene). */
 export const CutContext = createContext<THREE.Plane[]>([new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)]);
@@ -103,12 +104,21 @@ export function Part({ id, children, explode, shell, cut, position, rotation, sc
       const k = 0.45 + 0.35 * Math.sin(state.clock.elapsedTime * 6);
       for (const m of meshes.current) { const mat = m.material as THREE.MeshStandardMaterial; mat.emissive.copy(QUIZ); mat.emissiveIntensity = k; }
     }
-    if (explode) {
-      const f = useStore.getState().explode;
-      const g = inner.current;
-      const dx = explode[0] * f - g.position.x, dy = explode[1] * f - g.position.y, dz = explode[2] * f - g.position.z;
+    const st = useStore.getState();
+    const g = inner.current;
+    const td = g.userData.tdOffset as THREE.Vector3 | undefined;
+    let tx = 0, ty = 0, tz = 0, rate = 0.15;
+    if (st.teardown > 0 && td) {
+      // staged disassembly: this part flies out while its stage is active
+      const k = ease(st.teardown - (g.userData.tdStage as number));
+      tx = td.x * k; ty = td.y * k; tz = td.z * k; rate = 0.35;
+    } else if (explode) {
+      tx = explode[0] * st.explode; ty = explode[1] * st.explode; tz = explode[2] * st.explode;
+    }
+    if (explode || td) {
+      const dx = tx - g.position.x, dy = ty - g.position.y, dz = tz - g.position.z;
       if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-4) {
-        g.position.x += dx * 0.15; g.position.y += dy * 0.15; g.position.z += dz * 0.15;
+        g.position.x += dx * rate; g.position.y += dy * rate; g.position.z += dz * rate;
         state.invalidate();
       }
     }

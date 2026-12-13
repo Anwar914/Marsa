@@ -51,7 +51,7 @@ export function LearnPanel() {
     else setClickMsg(L('Not this one – look for the orange part from step 1. Try X-ray or Cutaway.', 'Nicht dieses – suche das orange Teil aus Schritt 1. Probiere Röntgen oder Schnitt.'));
   }, [click]);
 
-  if (!part) return <p className="text-sm text-slate-500">{L('Loading parts…', 'Lade Bauteile…')}</p>;
+  if (!part) return <p className="text-sm text-slate-500">{moduleId === 'physics' ? L('This module has no 3D parts to click. Use the physics panel in Explore, then practise the terms in the Quiz (function / translation modes).', 'Dieses Modul hat keine anklickbaren 3D-Teile. Nutze das Physik-Panel unter Erkunden und übe die Begriffe im Quiz.') : L('Loading parts…', 'Lade Bauteile…')}</p>;
   const nextPart = () => { setIdx((i) => (i + 1) % list.length); setStep(0); };
 
   return (

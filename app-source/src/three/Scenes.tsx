@@ -16,6 +16,8 @@ import { Filters } from './models/Filters';
 import { Jack } from './models/Jack';
 import { WiperSystem } from './models/WiperSystem';
 import { GEAR_RATIO, FINAL_DRIVE } from './models/Gearbox';
+import { TeardownController } from './TeardownController';
+import { PhysicsController } from './PhysicsController';
 
 type Cam = { pos: [number, number, number]; target: [number, number, number]; grid: number };
 export const CAMERAS: Record<ModuleId, Cam> = {
@@ -31,6 +33,7 @@ export const CAMERAS: Record<ModuleId, Cam> = {
   filters: { pos: [0.5, 3.6, 7.2], target: [0, 1.0, 1.0], grid: 10 },
   jack: { pos: [1.8, 1.6, 3.0], target: [0.2, 0.6, 0], grid: 10 },
   wiper: { pos: [0.1, 1.0, 1.2], target: [-0.05, 0.1, 0], grid: 1 },
+  physics: { pos: [3.9, 1.9, 4.4], target: [-0.1, 0.5, 0], grid: 1 },
 };
 
 const CUT_Z = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
@@ -62,6 +65,7 @@ export function SceneFor({ id }: { id: ModuleId }) {
       return (
         <CutContext.Provider value={CUT_Z}>
           <ChassisController mode={id === 'exterior' ? 'drive' : 'still'} />
+          <TeardownController />
           <Car />
           <Chassis />
         </CutContext.Provider>
@@ -91,5 +95,13 @@ export function SceneFor({ id }: { id: ModuleId }) {
       return <Jack />;
     case 'wiper':
       return <WiperSystem />;
+    case 'physics':
+      return (
+        <CutContext.Provider value={CUT_Z}>
+          <PhysicsController />
+          <Car />
+          <Chassis />
+        </CutContext.Provider>
+      );
   }
 }

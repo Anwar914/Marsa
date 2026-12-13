@@ -5,7 +5,7 @@ import { Part } from '../Part';
 import { B, C, Sp, Tube, Extrude, Spring, placeBetween } from '../shapes';
 import { Mat } from '../materials';
 import { clock } from '../registry';
-import { useAnim, OMEGA, STROKES } from '../anim';
+import { useAnim, OMEGA, STROKES, crankSim } from '../anim';
 
 // ---- Geometry constants (1 unit = 10 cm) ----
 export const CYL_X = [-1.35, -0.45, 0.45, 1.35];
@@ -60,7 +60,7 @@ export function Engine({ accessories = true, hud = false }: { accessories?: bool
   const noRay = (m: THREE.Mesh | null) => { if (m) m.raycast = () => {}; };
 
   useFrame(() => {
-    const th = clock.t * OMEGA;
+    const th = crankSim.on ? crankSim.th : clock.t * OMEGA;
     const thDeg = th * 180 / Math.PI;
     crank.current.rotation.x = th;
     if (flywheel.current) flywheel.current.rotation.x = th;
